@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Except-Africa: Development Narratives Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff; /* Pure White Background */
+            color: #0f172a; /* Slate 900 */
+        }
+
+        /* Deep Wine Accent */
+        .accent-bg { background-color: #722f37; } /* Deep Wine */
+        .accent-text { color: #722f37; }
+        .accent-border { border-color: #722f37; }
+        .hover-accent-bg:hover { background-color: #4a1d23; } /* Darker Wine */
+
+        /* Smooth Transitions */
+        .card-enter {
+            animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            transform: translateX(4px);
+            background-color: #fdf2f4; /* Very Light Wine Tint */
+            border-color: #722f37;
+        }
+
+        /* Circular Progress Animation */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Toast Animation */
+        .toast-enter {
+            animation: toastSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes toastSlide {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Modal Backdrop */
+        .backdrop-blur {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Minimal Header -->
+    <header class="fixed top-0 w-full bg-white/95 backdrop-blur border-b border-slate-200 z-40">
+        <div class="max-w-3xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex flex-col leading-tight">
+                <span class="text-xs font-bold tracking-widest text-slate-400 uppercase">Development Studies</span>
+                <span class="text-lg font-bold accent-text">Except-Africa</span>
+            </div>
+            
+            <!-- Mini Progress Pie (Top Right) -->
+            <div id="mini-progress-container" class="hidden flex items-center gap-3">
+                <div class="text-right">
+                    <div class="text-xs text-slate-400 font-medium">Score</div>
+                    <div class="font-bold text-slate-800"><span id="live-score">0</span></div>
+                </div>
+                <div class="relative w-8 h-8">
+                    <svg class="w-full h-full" viewBox="0 0 100 100">
+                        <circle class="text-slate-200 stroke-current" stroke-width="10" cx="50" cy="50" r="40" fill="transparent"></circle>
+                        <circle id="mini-progress-circle" class="accent-text stroke-current progress-ring__circle" stroke-width="10" stroke-linecap="round" cx="50" cy="50" r="40" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col items-center justify-center p-6 pt-24 w-full max-w-3xl mx-auto z-10">
+
+        <!-- Motivational Toast (Fixed Position) -->
+        <div id="motivation-toast" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl z-50 hidden flex items-center gap-3">
+            <span class="text-xl">🌍</span>
+            <span id="motivation-text" class="font-medium text-sm">Critical thinking engaged!</span>
+        </div>
+
+        <!-- 1. Start Screen -->
+        <div id="start-screen" class="w-full card-enter text-center">
+            <div class="mb-10">
+                <div class="w-24 h-24 accent-bg rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-rose-900/20">
+                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h1 class="text-4xl font-bold text-slate-900 mb-3 tracking-tight">Except-Africa Quiz</h1>
+                <p class="text-slate-500 text-lg">Development Narratives & Counter-Scenarios</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+                <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+                    <div class="accent-text font-bold text-xl mb-1">60</div>
+                    <div class="text-xs text-slate-400 uppercase tracking-wide">Questions</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+                    <div class="accent-text font-bold text-xl mb-1">Analysis</div>
+                    <div class="text-xs text-slate-400 uppercase tracking-wide">Development Theory</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+                    <div class="accent-text font-bold text-xl mb-1">Expertise</div>
+                    <div class="text-xs text-slate-400 uppercase tracking-wide">Techno-Managerial</div>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full md:w-auto px-12 py-4 accent-bg hover-accent-bg text-white font-semibold rounded-lg shadow-lg shadow-rose-900/20 transition-all transform hover:-translate-y-1">
+                Start Assessment
+            </button>
+        </div>
+
+        <!-- 2. Quiz Interface -->
+        <div id="quiz-screen" class="hidden w-full">
+            <!-- Question Header -->
+            <div class="mb-8 flex justify-between items-end border-b border-slate-200 pb-4">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Question</span>
+                    <span class="text-3xl font-bold text-slate-800"><span id="current-q-num">1</span><span class="text-lg text-slate-400 font-normal">/60</span></span>
+                </div>
+                <div id="topic-badge" class="px-3 py-1 bg-rose-50 accent-text text-xs font-bold uppercase tracking-wide rounded-md">
+                    Narratives
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="card-enter">
+                <h2 id="question-text" class="text-2xl font-medium text-slate-800 mb-8 leading-snug">
+                    Loading question...
+                </h2>
+
+                <!-- Options -->
+                <div id="options-container" class="space-y-3 mb-8">
+                    <!-- Buttons injected here -->
+                </div>
+
+                <!-- Feedback Section (Slides down) -->
+                <div id="feedback-area" class="hidden bg-slate-50 rounded-lg p-6 border-l-4 border-slate-200">
+                    <div class="flex items-start gap-4">
+                        <div id="feedback-icon" class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mt-1">
+                            <!-- Icon -->
+                        </div>
+                        <div class="flex-grow">
+                            <h3 id="feedback-title" class="font-bold text-lg mb-1">Correct</h3>
+                            <p id="feedback-explanation" class="text-slate-600 text-sm leading-relaxed">Explanation text...</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="nextQuestion()" class="accent-bg text-white px-6 py-2 rounded-md font-medium text-sm hover-accent-bg transition shadow-md">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Results Screen -->
+        <div id="result-screen" class="hidden w-full text-center card-enter">
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">Quiz Complete</h2>
+            <p class="text-slate-500 mb-10">Here is your analytical review</p>
+
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8 mb-10">
+                <div class="flex flex-col md:flex-row items-center justify-center gap-10">
+                    <!-- Final Score Chart -->
+                    <div class="relative w-48 h-48">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle class="text-slate-100" stroke-width="12" stroke="currentColor" fill="transparent" r="70" cx="96" cy="96" />
+                            <circle id="final-score-circle" class="accent-text" stroke-width="12" stroke-dasharray="439.8" stroke-dashoffset="439.8" stroke-linecap="round" stroke="currentColor" fill="transparent" r="70" cx="96" cy="96" />
+                        </svg>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                            <span id="final-percentage" class="text-4xl font-bold text-slate-900 block">0%</span>
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wide">Mastery</span>
+                        </div>
+                    </div>
+
+                    <div class="text-left space-y-4 w-full md:w-auto">
+                        <div class="flex items-center justify-between gap-8 border-b border-slate-50 pb-2">
+                            <span class="text-sm text-slate-500">Correct Answers</span>
+                            <span id="final-correct" class="font-bold text-green-600 text-xl">0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-8 border-b border-slate-50 pb-2">
+                            <span class="text-sm text-slate-500">Incorrect Answers</span>
+                            <span id="final-wrong" class="font-bold text-red-500 text-xl">0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-8">
+                            <span class="text-sm text-slate-500">Total Score</span>
+                            <span id="final-total" class="font-bold text-slate-900 text-xl">60</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Section Toggle -->
+            <div id="review-container" class="hidden text-left mb-10">
+                <h3 class="font-bold text-slate-800 mb-4 border-b border-slate-200 pb-2">Review Incorrect Answers</h3>
+                <div id="review-list" class="space-y-4">
+                    <!-- Wrong answers injected here -->
+                </div>
+            </div>
+
+            <div class="flex gap-4 justify-center">
+                <button onclick="toggleReview()" id="review-btn" class="hidden px-8 py-3 bg-white border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 hover:border-slate-300 transition">
+                    Review Mistakes
+                </button>
+                <button onclick="location.reload()" class="px-8 py-3 accent-bg text-white font-medium rounded-lg hover-accent-bg transition shadow-lg shadow-rose-900/20">
+                    Retake Quiz
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Milestone Modal (Every 10 questions) -->
+    <div id="milestone-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full mx-4 transform scale-95 transition-transform duration-300" id="milestone-content">
+            <div class="text-center">
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Narrative Update</h3>
+                <p class="text-slate-500 text-sm mb-6">You've analyzed <span id="milestone-count">0</span> questions.</p>
+                
+                <div class="relative w-32 h-32 mx-auto mb-6">
+                    <svg class="w-full h-full transform -rotate-90">
+                        <circle class="text-slate-100" stroke-width="8" stroke="currentColor" fill="transparent" r="58" cx="64" cy="64" />
+                        <circle id="milestone-circle" class="accent-text transition-all duration-1000 ease-out" stroke-width="8" stroke-dasharray="364" stroke-dashoffset="364" stroke-linecap="round" stroke="currentColor" fill="transparent" r="58" cx="64" cy="64" />
+                    </svg>
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                        <span id="milestone-percent" class="text-2xl font-bold text-slate-800">0%</span>
+                    </div>
+                </div>
+
+                <p id="milestone-msg" class="text-sm font-medium accent-text mb-6">You are challenging the dominant narrative!</p>
+
+                <button onclick="closeMilestone()" class="w-full py-3 accent-bg text-white rounded-lg font-medium hover-accent-bg transition">
+                    Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Questions Data ---
+        // Sourced from Except-Africa_Emery Roe.pdf
+        const questions = [
+            // Narratives & Crisis Scenarios
+            {
+                q: "The term 'Except-Africa' refers to the idea that:",
+                options: ["Development works everywhere except in Africa", "Africa is exceptionally rich", "Africa is exempt from debt", "Africa is the only continent with wildlife"],
+                answer: 0,
+                topic: "Narratives",
+                explanation: "The narrative suggests that while development succeeds elsewhere (e.g., Asia, Latin America), it uniquely fails in Africa."
+            },
+            {
+                q: "Which of the following is identified as a 'crisis scenario' in the text?",
+                options: ["The Doomsday Scenario", "The Golden Age Scenario", "The Green Revolution", "The Information Age"],
+                answer: 0,
+                topic: "Narratives",
+                explanation: "The Doomsday Scenario predicts exponential population growth and resource depletion leading to catastrophe."
+            },
+            {
+                q: "According to the author, crisis narratives primarily serve to:",
+                options: ["Solve problems", "Stabilize decision making for elites", "Educate the public", "Create panic"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "Crisis narratives stabilize policy making for donors and agencies in the face of complexity and uncertainty."
+            },
+            {
+                q: "The 'Doomsday Scenario' is often characterized by:",
+                options: ["Decreasing population", "Neo-Malthusianism", "Technological optimism", "Political stability"],
+                answer: 1,
+                topic: "Narratives",
+                explanation: "It relies on Neo-Malthusian arguments about population growth outstripping resources."
+            },
+            {
+                q: "The article suggests that the 'Except-Africa' narrative is:",
+                options: ["Factually correct", "Empirically supported", "Factually incorrect", "Universally accepted"],
+                answer: 2,
+                topic: "Narratives",
+                explanation: "Roe argues that both the 'Except-Africa' and 'Doomsday' narratives are factually incorrect and misleading."
+            },
+            {
+                q: "A headline from 1985 cited in the text linked famine to:",
+                options: ["Flooding", "Desertification", "Urbanization", "War"],
+                answer: 1,
+                topic: "Crisis Examples",
+                explanation: "The 1985 NYT article claimed 'Spread of Deserts Seen as a Catastrophe Underlying Famine'."
+            },
+            {
+                q: "A later article (1994) cited in the text suggested that encroaching deserts may be:",
+                options: ["More myth than fact", "A verified reality", "Caused by aliens", "Reversible instantly"],
+                answer: 0,
+                topic: "Crisis Examples",
+                explanation: "Science later questioned the earlier narrative, suggesting the threat of encroaching deserts was overstated."
+            },
+            {
+                q: "The author argues that crisis scenarios often ignore:",
+                options: ["Complexity and uncertainty", "Simple solutions", "Foreign aid", "Government policy"],
+                answer: 0,
+                topic: "Narratives",
+                explanation: "Crisis scenarios simplify complex realities to stabilize decision-making, often ignoring local complexity."
+            },
+            {
+                q: "The 'Except-Africa' narrative implies that Africa is:",
+                options: ["A reservoir of new democracies", "A basketcase", "An emerging market", "A tourist destination"],
+                answer: 1,
+                topic: "Narratives",
+                explanation: "The narrative portrays Africa negatively, often warning that countries will become 'basketcases'."
+            },
+            {
+                q: "The author suggests that Africa should be seen as a reservoir of:",
+                options: ["Cheap labor", "New democracies", "Raw materials", "Conflict"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "Roe suggests shifting the narrative to see Africa as a potential source of the 21st century's new democracies."
+            },
+            // Techno-Managerial Elites & Expertise
+            {
+                q: "Who primarily generates and appeals to crisis narratives?",
+                options: ["Local farmers", "Techno-managerial elites", "Traditional healers", "Primary school teachers"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "Experts, donors, and government officials (elites) use these narratives to justify their intervention."
+            },
+            {
+                q: "Crisis narratives allow experts to claim rights to:",
+                options: ["Land ownership", "Stewardship over resources they do not own", "Political office", "Military command"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "By declaring a crisis, experts assert that insiders (locals) are failing and outsiders (experts) must take over stewardship."
+            },
+            {
+                q: "The more crisis narratives generated, the more the elite establishes:",
+                options: ["Credibility", "A claim to the resources", "Confusion", "Local support"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "Multiple crises justify multiple interventions and an ever-widening role for expert management."
+            },
+            {
+                q: "The author argues that 'Except-Africa' is largely a creation of:",
+                options: ["Insiders", "Outsiders", "Nature", "History"],
+                answer: 1,
+                topic: "Perspective",
+                explanation: "Outsiders (experts, media, donors) construct and perpetuate the 'Except-Africa' narrative."
+            },
+            {
+                q: "Experts often feel more comfortable addressing:",
+                options: ["Nationalism and Religion", "Population and Investment", "Culture and Art", "History and Philosophy"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "Techno-managerial elites prefer technical issues like Population/Investment over complex social issues like Nationalism."
+            },
+            {
+                q: "The author suggests that there is a real crisis in:",
+                options: ["The African soil", "The African population", "The experts' preoccupation with Except-Africa", "The African climate"],
+                answer: 2,
+                topic: "Expertise",
+                explanation: "The obsession with the 'Except-Africa' narrative prevents seeing the reality and potential of the continent."
+            },
+            {
+                q: "Experts often claim that local residents are:",
+                options: ["The best stewards of resources", "Not stewarding their resources effectively", "Too educated", "Too wealthy"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "Crisis narratives often blame locals for resource degradation to justify expert intervention."
+            },
+            {
+                q: "The author implies that experts often recommend development rather than:",
+                options: ["Writing about it", "Doing development", "Ignoring it", "Studying it"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "There is a critique of the disconnect between recommending policy and the actual practice of development."
+            },
+            {
+                q: "According to the text, what often happens when experts disagree?",
+                options: ["They lose credibility", "It reinforces the belief that things must be fundamentally wrong", "They reach a consensus", "They leave the country"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "Conflicting expert opinions are often interpreted as proof of the severity and complexity of the 'crisis'."
+            },
+            {
+                q: "The 'Tragedy of the Commons' narrative assumes:",
+                options: ["Homogeneous herders", "Heterogeneous herders", "Infinite resources", "Private property"],
+                answer: 0,
+                topic: "Narratives",
+                explanation: "It simplifies reality by assuming all herders act similarly (homogeneously) to destroy common resources."
+            },
+            // Counter-Narratives & Scenarios
+            {
+                q: "What is a 'counter-narrative' or 'counter-scenario'?",
+                options: ["A story about counting", "An alternative story that challenges the dominant narrative", "A false story", "A government report"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "It provides a different perspective or explanation that stabilizes decision-making better than the crisis scenario."
+            },
+            {
+                q: "To generate counter-scenarios, one must often:",
+                options: ["Repeat old patterns", "Reverse old patterns of thinking", "Ignore the facts", "Consult only foreign experts"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "Reversing conventional thinking (e.g., seeing causes of failure as preconditions for success) helps generate new insights."
+            },
+            {
+                q: "The Zimbabwe counter-scenario discussed involves linking communal areas with:",
+                options: ["Commercial farming areas", "Harare", "Surrounding countries (Zambia, Botswana)", "Europe"],
+                answer: 2,
+                topic: "Counter-Narratives",
+                explanation: "Instead of linking to the center (Harare), the counter-scenario links communal areas to neighboring regional markets."
+            },
+            {
+                q: "The author suggests viewing causes of program failure as:",
+                options: ["Reasons to quit", "Preconditions for successful new programs", "Insurmountable obstacles", "Proof of incompetence"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "This reversal allows for seeing existing conditions (e.g., poor roads) as potential advantages in a different context."
+            },
+            {
+                q: "One tactic to displace an offending narrative is to:",
+                options: ["Support it", "Denarrativize it", "Publish it", "Translate it"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "Denarrativizing involves insisting 'there is no story to tell until the facts are in,' challenging the premature crisis narrative."
+            },
+            {
+                q: "The 'Lucas decision' on takings is used to illustrate:",
+                options: ["Environmental protection", "Compensation for government regulation rendering property valueless", "Land reform", "Mining rights"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "It suggests that if regulation (like an ivory ban) destroys value, compensation might be due (a counter-narrative)."
+            },
+            {
+                q: "If African herders say lack of rainfall causes range deterioration, experts should:",
+                options: ["Ignore them", "Show how this view could be true", "Lecture them on overstocking", "Leave the area"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "Experts should take local knowledge seriously and investigate the validity of local perceptions."
+            },
+            {
+                q: "The text suggests rural development must inevitably be:",
+                options: ["Revolutionary", "Evolutionary", "Static", "Top-down"],
+                answer: 1,
+                topic: "Development Process",
+                explanation: "Development involves learning, trial and error, and tailoring practice to specific situations over time."
+            },
+            {
+                q: "Which of the following is a counter-narrative to the 'Tragedy of the Commons'?",
+                options: ["Homogeneous landscapes", "Heterogeneous African landscapes and livelihoods", " privatization", "State control"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "Recognizing heterogeneity (differentiation) challenges the assumption that everyone acts the same way."
+            },
+            {
+                q: "The question 'What do we do about [the latest crisis]?' is described as:",
+                options: ["Essential", "Systematically misleading", "Helpful", "The only question"],
+                answer: 1,
+                topic: "Perspective",
+                explanation: "It pushes focus to crises and elites, distracting from what is actually working or happening elsewhere."
+            },
+            // Specific Details & Context
+            {
+                q: "The article mentions a 'Doomsday Scenario' involving:",
+                options: ["Nuclear war", "Exponential population growth and resource overutilization", "Alien invasion", "Economic boom"],
+                answer: 1,
+                topic: "Narratives",
+                explanation: "The neo-Malthusian narrative predicts collapse due to population pressure on resources."
+            },
+            {
+                q: "The author dedicates his remarks to:",
+                options: ["Karl Marx", "Aaron Wildavsky", "Adam Smith", "Keynes"],
+                answer: 1,
+                topic: "Context",
+                explanation: "The dedication is explicitly made to Aaron Wildavsky."
+            },
+            {
+                q: "Who is the author of 'Except-Africa'?",
+                options: ["Robert Chambers", "Emery M. Roe", "Paul Kennedy", "Jeffrey Sachs"],
+                answer: 1,
+                topic: "Context",
+                explanation: "Emery M. Roe is the author of the article."
+            },
+            {
+                q: "The article was published in:",
+                options: ["Time Magazine", "World Development", "National Geographic", "The Economist"],
+                answer: 1,
+                topic: "Context",
+                explanation: "It was published in the journal 'World Development' in 1995."
+            },
+            {
+                q: "The 'Lucas decision' refers to a ruling by:",
+                options: ["The UN Security Council", "The US Supreme Court", "The African Union", "The World Bank"],
+                answer: 1,
+                topic: "Context",
+                explanation: "It refers to a US Supreme Court decision regarding property rights and compensation."
+            },
+            {
+                q: "CITES refers to a convention on:",
+                options: ["Trade in Endangered Species", "Tariffs and Trade", "Climate Change", "Human Rights"],
+                answer: 0,
+                topic: "Context",
+                explanation: "CITES (Convention on International Trade in Endangered Species) is mentioned in relation to the ivory ban."
+            },
+            {
+                q: "The text mentions a potential claim for compensation for:",
+                options: ["Land seized", "Pre-existing stock of ivory", "Gold reserves", "Oil fields"],
+                answer: 1,
+                topic: "Context",
+                explanation: "Zimbabweans sought compensation for ivory stocks rendered valueless by the ban."
+            },
+            {
+                q: "The author criticizes media headlines like:",
+                options: ["Africa Rising", "Africa: A Continent in Crisis", "Invest in Africa", "Visit Africa"],
+                answer: 1,
+                topic: "Media",
+                explanation: "Headlines focusing on crisis reinforce the 'Except-Africa' narrative."
+            },
+            {
+                q: "What does the author say about 'low potential' lands?",
+                options: ["They are useless", "They should be ignored", "Experts should drop the invidious language", "They should be fenced off"],
+                answer: 2,
+                topic: "Counter-Narratives",
+                explanation: "Terms like 'low potential' ignore the actual productivity and value generated in these areas."
+            },
+            {
+                q: "The author suggests focusing on:",
+                options: ["Short-term fixes", "Rural life histories and careers", "More foreign aid", "More conferences"],
+                answer: 1,
+                topic: "Perspective",
+                explanation: "Understanding long-term rural development requires looking at life histories and careers."
+            },
+            // General Understanding
+            {
+                q: "Why do crisis narratives stabilize policy making?",
+                options: ["They are true", "They simplify complexity for decision makers", "They are cheap", "Everyone likes them"],
+                answer: 1,
+                topic: "Policy",
+                explanation: "They provide a clear (if wrong) picture that allows bureaucracies to act in the face of uncertainty."
+            },
+            {
+                q: "The 'Except-Africa' narrative is destructive because:",
+                options: ["It increases complexity and uncertainty", "It creates jobs", "It solves problems", "It brings peace"],
+                answer: 0,
+                topic: "Impact",
+                explanation: "Failed crisis scenarios often lead to more confusion and the need for even more scenarios."
+            },
+            {
+                q: "The author argues that estimates of sustainable population levels are:",
+                options: ["Well known", "Easily calculated", "Simply not known", "Irrelevant"],
+                answer: 2,
+                topic: "Data",
+                explanation: "Without knowing what the sustainable level is, the Doomsday Scenario lacks policy relevance."
+            },
+            {
+                q: "Which creates a 'stakeholder' claim for experts?",
+                options: ["Buying land", "Generating crisis narratives", "Living in the village", "Farming"],
+                answer: 1,
+                topic: "Expertise",
+                explanation: "By defining the crisis, experts position themselves as necessary stakeholders in its resolution."
+            },
+            {
+                q: "The author implies that 'business-as-usual' scenarios:",
+                options: ["Are effective", "Depend on unproved crisis narratives", "Should be encouraged", "Are innovative"],
+                answer: 1,
+                topic: "Critique",
+                explanation: "Many standard scenarios rely on ubiquitous crisis narratives that are asserted rather than proved."
+            },
+            {
+                q: "Denarrativizing involves:",
+                options: ["Telling more stories", "Insisting on facts before the story", "Ignoring the story", "Writing fiction"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "It effectively pauses the crisis narrative by demanding empirical evidence first."
+            },
+            {
+                q: "The author suggests asking: To what extent have we outsiders become part of:",
+                options: ["The problem", "Rural life histories and careers", "The government", "The solution"],
+                answer: 1,
+                topic: "Perspective",
+                explanation: "This reframes the relationship between experts/outsiders and the ongoing development process."
+            },
+            {
+                q: "If farmers grow crops where experts say only grazing should happen, experts should:",
+                options: ["Stop them", "Revise their classifications", "Fine them", "Ignore them"],
+                answer: 1,
+                topic: "Counter-Narratives",
+                explanation: "The reality on the ground contradicts the expert classification, so the classification needs updating."
+            },
+            {
+                q: "The 'Except-Africa' narrative suggests that development:",
+                options: ["Works everywhere else", "Fails everywhere", "Is impossible", "Is easy"],
+                answer: 0,
+                topic: "Narratives",
+                explanation: "It posits that Africa is the singular exception to the general rule that development works."
+            },
+            {
+                q: "The ultimate goal of the author's argument is to:",
+                options: ["Stop development", "Criticize Africa", "Improve policy relevance through counter-narratives", "Promote tourism"],
+                answer: 2,
+                topic: "Goal",
+                explanation: "The aim is to find narratives that better stabilize decision-making and reflect reality."
+            },
+            // Additional Questions to reach 60
+            {
+                q: "The article discusses the 'Trade possibilities' opened up by:",
+                options: ["Better roads in Kenya and Zimbabwe", "Air travel", "Internet", "Foreign aid"],
+                answer: 0,
+                topic: "Counter-Narratives",
+                explanation: "Experts focusing on lack of roads missed the potential of existing road networks."
+            },
+            {
+                q: "The author suggests that the 'Except-Africa' narrative ignores:",
+                options: ["The weather", "Differences between African governments", "The wildlife", "The music"],
+                answer: 1,
+                topic: "Critique",
+                explanation: "Treating Africa as a monolith ignores the vast differences in performance between countries."
+            },
+            {
+                q: "The 'New York Times' articles mentioned in the intro discuss:",
+                options: ["War", "Desertification", "Oil", "Gold"],
+                answer: 1,
+                topic: "Intro",
+                explanation: "They illustrate how the narrative on desertification shifted from 'catastrophe' to 'myth'."
+            },
+            {
+                q: "The author implies that the 'Doomsday Scenario' lacks:",
+                options: ["Drama", "Statistics", "Enduring policy relevance", "Supporters"],
+                answer: 2,
+                topic: "Critique",
+                explanation: "It fails to provide actionable targets (estimates) for sustainable management."
+            },
+            {
+                q: "Who are the 'insiders' in the text's context?",
+                options: ["Experts", "Local residents", "Donors", "NGOs"],
+                answer: 1,
+                topic: "Definitions",
+                explanation: "Insiders refers to the local people living on the land."
+            },
+            {
+                q: "Who are the 'outsiders'?",
+                options: ["Local residents", "Techno-managerial elites / experts", "Wild animals", "Farmers"],
+                answer: 1,
+                topic: "Definitions",
+                explanation: "Outsiders are the experts, donors, and managers who intervene."
+            },
+            {
+                q: "The author suggests that GDP growth in Eastern Europe was:",
+                options: ["Better than Africa", "Worse than Africa", "The same", "Irrelevant"],
+                answer: 1,
+                topic: "Data",
+                explanation: "This fact challenges the 'Except-Africa' narrative that Africa is uniquely performing poorly."
+            },
+            {
+                q: "The author advocates for scenarios that are:",
+                options: ["Global", "Country-by-country and subnational", "Universal", "Theoretical"],
+                answer: 1,
+                topic: "Policy",
+                explanation: "Localized scenarios are more meaningful and realistic than continental generalizations."
+            },
+            {
+                q: "The text suggests that 'learning' in development should be:",
+                options: ["Hit or miss", "Trial and error", "Perfect from the start", "Avoided"],
+                answer: 1,
+                topic: "Development Process",
+                explanation: "Real learning involves experimentation and adapting to mistakes."
+            },
+            {
+                q: "The ultimate challenge posed by the author is to:",
+                options: ["Give up", "Create better crisis narratives", "Come up with counter-narratives", "Increase funding"],
+                answer: 2,
+                topic: "Goal",
+                explanation: "The core challenge is to generate narratives that stabilize decision-making better than crisis scenarios."
+            }
+        ];
+
+        // --- Motivational Messages ---
+        const encouragements = [
+            "Your analysis is sharp! 🧠",
+            "Challenging the narrative! Great job! 🌍",
+            "Keep digging deeper! ⛏️",
+            "Excellent critical thinking! 💡",
+            "You're seeing the nuance! 🌟",
+            "Breaking the mold! Keep it up! 🚀",
+            "A true development expert! 🎓",
+            "Insightful answer! Well done! ✅",
+            "You're rewriting the script! ✍️"
+        ];
+
+        // --- State Variables ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        const totalQuestions = questions.length;
+
+        // --- DOM Elements ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const topicBadge = document.getElementById('topic-badge');
+        const currentQNum = document.getElementById('current-q-num');
+        const liveScore = document.getElementById('live-score');
+        const miniProgressContainer = document.getElementById('mini-progress-container');
+        const miniProgressCircle = document.getElementById('mini-progress-circle');
+
+        // Milestone Elements
+        const milestoneModal = document.getElementById('milestone-modal');
+        const milestoneContent = document.getElementById('milestone-content');
+        const milestoneCount = document.getElementById('milestone-count');
+        const milestonePercent = document.getElementById('milestone-percent');
+        const milestoneCircle = document.getElementById('milestone-circle');
+
+        // Toast Element
+        const motivationToast = document.getElementById('motivation-toast');
+        const motivationText = document.getElementById('motivation-text');
+
+        // --- Functions ---
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            miniProgressContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Reset UI
+            feedbackArea.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            
+            // Text Content
+            questionText.textContent = currentQ.q;
+            currentQNum.textContent = currentQuestionIndex + 1;
+            topicBadge.textContent = currentQ.topic;
+            
+            // Update Mini Progress Ring
+            const progressPercent = ((currentQuestionIndex) / totalQuestions) * 100;
+            const offset = 251.2 - (251.2 * progressPercent / 100);
+            miniProgressCircle.style.strokeDashoffset = offset;
+
+            // Generate Options
+            currentQ.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-medium text-lg`;
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            const currentQ = questions[currentQuestionIndex];
+            const buttons = optionsContainer.getElementsByTagName('button');
+            
+            // Disable all buttons
+            for(let btn of buttons) {
+                btn.disabled = true;
+                btn.classList.add('opacity-60', 'cursor-not-allowed');
+            }
+
+            const isCorrect = selectedIndex === currentQ.answer;
+
+            // Style Feedback Area
+            feedbackArea.classList.remove('hidden', 'border-red-200', 'border-green-200');
+            feedbackIcon.classList.remove('bg-red-100', 'text-red-600', 'bg-green-100', 'text-green-600');
+            feedbackTitle.classList.remove('text-red-700', 'text-green-700');
+
+            if (isCorrect) {
+                // Button Styling
+                btnElement.classList.remove('border-slate-200', 'bg-white', 'opacity-60');
+                btnElement.classList.add('border-green-500', 'bg-green-50', 'text-green-900', 'font-bold');
+                
+                // Feedback Styling
+                feedbackArea.classList.add('border-green-200');
+                feedbackIcon.classList.add('bg-green-100', 'text-green-600');
+                feedbackIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+                feedbackTitle.textContent = "Correct Analysis";
+                feedbackTitle.classList.add('text-green-700');
+                
+                score++;
+                liveScore.textContent = score;
+            } else {
+                // User's Wrong Button
+                btnElement.classList.remove('border-slate-200', 'bg-white', 'opacity-60');
+                btnElement.classList.add('border-red-500', 'bg-red-50', 'text-red-900');
+                
+                // Correct Button Highlight
+                const correctBtn = buttons[currentQ.answer];
+                correctBtn.classList.remove('border-slate-200', 'bg-white', 'opacity-60');
+                correctBtn.classList.add('border-green-500', 'bg-green-50', 'text-green-900', 'font-bold');
+
+                // Feedback Styling
+                feedbackArea.classList.add('border-red-200');
+                feedbackIcon.classList.add('bg-red-100', 'text-red-600');
+                feedbackIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                feedbackTitle.textContent = "Incorrect Analysis";
+                feedbackTitle.classList.add('text-red-700');
+
+                // Track Wrong Answer
+                wrongAnswers.push({
+                    q: currentQ.q,
+                    userAns: currentQ.options[selectedIndex],
+                    correctAns: currentQ.options[currentQ.answer],
+                    explanation: currentQ.explanation
+                });
+            }
+
+            feedbackExplanation.textContent = currentQ.explanation;
+            
+            // Slide down animation
+            feedbackArea.classList.add('card-enter');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            // Check for Milestone (Every 10 questions)
+            if (currentQuestionIndex > 0 && currentQuestionIndex % 10 === 0 && currentQuestionIndex < totalQuestions) {
+                showMilestone();
+                return;
+            }
+
+            // Check for Motivation (Every 3 questions)
+            if (currentQuestionIndex > 0 && currentQuestionIndex % 3 === 0) {
+                showMotivation();
+            }
+
+            if (currentQuestionIndex < totalQuestions) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showMotivation() {
+            const msg = encouragements[Math.floor(Math.random() * encouragements.length)];
+            motivationText.textContent = msg;
+            motivationToast.classList.remove('hidden');
+            motivationToast.classList.add('toast-enter');
+            
+            setTimeout(() => {
+                motivationToast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showMilestone() {
+            quizScreen.classList.add('blur-sm');
+            milestoneModal.classList.remove('hidden');
+            // Trigger Fade In
+            setTimeout(() => {
+                milestoneModal.classList.remove('opacity-0');
+                document.getElementById('milestone-content').classList.remove('scale-95');
+                document.getElementById('milestone-content').classList.add('scale-100');
+            }, 10);
+
+            // Update Data
+            const percent = Math.round((score / currentQuestionIndex) * 100);
+            milestoneCount.textContent = currentQuestionIndex;
+            milestonePercent.textContent = `${percent}%`;
+
+            // Animate Circle
+            // Radius 58 => Circumference ~364
+            const offset = 364 - (364 * percent / 100);
+            setTimeout(() => {
+                milestoneCircle.style.strokeDashoffset = offset;
+            }, 300);
+        }
+
+        function closeMilestone() {
+            milestoneModal.classList.add('opacity-0');
+            setTimeout(() => {
+                milestoneModal.classList.add('hidden');
+                quizScreen.classList.remove('blur-sm');
+                loadQuestion();
+            }, 300);
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            miniProgressContainer.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const percentage = Math.round((score / totalQuestions) * 100);
+            
+            // Animate Final Score Circle
+            // Radius 70 => Circumference ~439.8
+            const circle = document.getElementById('final-score-circle');
+            const offset = 439.8 - (439.8 * percentage / 100);
+            
+            setTimeout(() => {
+                circle.style.transition = 'stroke-dashoffset 1.5s ease-out';
+                circle.style.strokeDashoffset = offset;
+            }, 500);
+
+            document.getElementById('final-percentage').textContent = `${percentage}%`;
+            document.getElementById('final-correct').textContent = score;
+            document.getElementById('final-wrong').textContent = wrongAnswers.length;
+            document.getElementById('final-total').textContent = `${score} pts`;
+
+            // Populate Review Section if there are errors
+            const reviewBtn = document.getElementById('review-btn');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            if (wrongAnswers.length > 0) {
+                reviewBtn.classList.remove('hidden');
+                wrongAnswers.forEach((item, i) => {
+                    const div = document.createElement('div');
+                    div.className = "bg-white p-4 rounded-lg border border-slate-200 shadow-sm";
+                    div.innerHTML = `
+                        <p class="font-bold text-slate-800 text-sm mb-2">${i+1}. ${item.q}</p>
+                        <div class="flex flex-col gap-2 text-sm">
+                            <div class="flex items-center gap-2 text-red-600 bg-red-50 p-2 rounded">
+                                <span class="font-bold">✘ You:</span> ${item.userAns}
+                            </div>
+                            <div class="flex items-center gap-2 text-green-700 bg-green-50 p-2 rounded">
+                                <span class="font-bold">✔ Correct:</span> ${item.correctAns}
+                            </div>
+                            <div class="text-slate-500 italic mt-1 pl-2 border-l-2 border-slate-200">
+                                💡 ${item.explanation}
+                            </div>
+                        </div>
+                    `;
+                    reviewList.appendChild(div);
+                });
+            }
+        }
+
+        function toggleReview() {
+            const container = document.getElementById('review-container');
+            container.classList.toggle('hidden');
+            // smooth scroll to review
+            if(!container.classList.contains('hidden')) {
+                container.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+    </script>
+</body>
+</html>
